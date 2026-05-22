@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎩 春晚魔术计算器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: radial-gradient(ellipse at top, #1a1a2e 0%, #0d0d1a 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 30px 16px 50px;
+  font-family: 'Noto Sans SC', sans-serif;
+}
+
+.outer-wrap {
+  display: flex;
+  gap: 36px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 760px;
+}
+
+/* ═══════════════════════ 手机外壳 ═══════════════════════ */
+.phone-shell {
+  width: 330px;
+  background: #ededf2;
+  border-radius: 44px;
+  padding: 16px 14px 22px;
+  box-shadow:
+    0 40px 100px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,255,255,0.15) inset,
+    0 2px 0 rgba(255,255,255,0.6) inset;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 14px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  color: #222;
+  font-weight: 600;
+}
+.status-right { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+.batt {
+  border: 1.5px solid #333; border-radius: 3px;
+  padding: 1px 5px; font-size: 11px;
+}
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 2px 12px 14px;
+  font-size: 17px;
+  color: #888;
+}
+.calc-header span { flex: 1; text-align: center; }
+.calc-header .active-tab { color: #111; font-weight: 700; }
+.calc-header .icon { flex: 0.4; }
+
+.display-area {
+  padding: 8px 18px 20px;
+  text-align: right;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.display-hist {
+  font-size: 15px;
+  color: #aaa;
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 22px;
+  margin-bottom: 4px;
+  word-break: break-all;
+}
+.display-main {
+  font-size: 46px;
+  font-weight: 700;
+  color: #111;
+  font-family: 'Share Tech Mono', monospace;
+  line-height: 1.1;
+  word-break: break-all;
+  letter-spacing: -1px;
+}
+
+/* 按键网格 */
+.btn-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  padding: 0 3px;
+}
+
+button.cb {
+  border: none;
+  border-radius: 15px;
+  height: 50px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+  transition: transform .08s, box-shadow .08s;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.13);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button.cb:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.13); }
+
+.f  { background: #e0e0e8; color: #333; font-size: 13px; }
+.n  { background: #fff;    color: #111; font-size: 20px; }
+.op { background: #fff;    color: #e8692a; font-size: 22px; font-weight: 700; }
+.eq { background: #e8692a; color: #fff;    font-size: 26px; font-weight: 700; }
+.fo { color: #e8692a; }
+
+/* ═══════════════════════ 魔术控制台 ═══════════════════════ */
+.magic-panel {
+  width: 310px;
+  background: linear-gradient(160deg, #16213e 0%, #0f3460 100%);
+  border-radius: 22px;
+  padding: 26px 22px 24px;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.6);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.07);
+  flex-shrink: 0;
+}
+
+.mp-title {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: #e8692a;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.mp-sub {
+  font-size: 11.5px;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+
+.step-card {
+  background: rgba(255,255,255,0.055);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 13px;
+  padding: 14px 16px;
+  margin-bottom: 11px;
+}
+.slabel {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #e8692a;
+  margin-bottom: 7px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.sval {
+  font-size: 26px;
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: 600;
+  color: #fff;
+  min-height: 32px;
+}
+.sval.yellow { color: #f5c518; }
+.sval.green  { color: #4ecca3; }
+.sval.orange { color: #e8692a; font-size: 30px; }
+
+.waiting {
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  font-weight: 400;
+  animation: blink 1.5s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.divider { height: 1px; background: rgba(255,255,255,0.08); margin: 16px 0; }
+
+.stag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-family: 'Share Tech Mono', monospace;
+  margin-bottom: 9px;
+}
+.t1 { background:rgba(232,105,42,.18); color:#e8692a; border:1px solid rgba(232,105,42,.3); }
+.t2 { background:rgba(245,197,24,.18); color:#f5c518; border:1px solid rgba(245,197,24,.3); }
+.t3 { background:rgba(78,204,163,.18); color:#4ecca3; border:1px solid rgba(78,204,163,.3); }
+
+.reveal-btn {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, #e8692a, #ff8c42);
+  border: none;
+  border-radius: 13px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+  letter-spacing: 1px;
+  transition: opacity .18s, transform .1s;
+  margin-top: 4px;
+  box-shadow: 0 6px 20px rgba(232,105,42,0.35);
+}
+.reveal-btn:hover { opacity: .9; transform: translateY(-1px); }
+.reveal-btn:active { transform: translateY(1px); }
+.reveal-btn:disabled { background: #444; cursor: not-allowed; opacity: .5; box-shadow: none; }
+
+.reset-btn {
+  width: 100%;
+  padding: 10px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 11px;
+  color: rgba(255,255,255,0.6);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'Noto Sans SC', sans-serif;
+  margin-top: 9px;
+  transition: background .18s;
+}
+.reset-btn:hover { background: rgba(255,255,255,0.12); }
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  margin-top: 14px;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.sub-hint {
+  font-size: 10.5px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* 成功闪烁 */
+@keyframes glow {
+  0%,100%{box-shadow:0 6px 20px rgba(78,204,163,.3)}
+  50%    {box-shadow:0 6px 30px rgba(78,204,163,.7)}
+}
+.success-card { animation: glow 1.2s infinite; border-color: rgba(78,204,163,.4)!important; }
+
+/* 按键锁定态 —— 外观完全正常，只是点了没反应 */
+button.cb.locked {
+  pointer-events: none;
+}
+/* 等号解锁高亮 —— 倒扣阶段结束后提示按等号 */
+button.cb.eq-hint {
+  animation: eq-pulse 0.9s infinite;
+}
+@keyframes eq-pulse {
+  0%,100% { background:#e8692a; box-shadow:0 0 0 0 rgba(232,105,42,.6); }
+  50%     { background:#ff8c42; box-shadow:0 0 0 8px rgba(232,105,42,0); }
+}
+
+/* 打字机光标 */
+.cursor {
+  display: inline-block;
+  width: 3px;
+  height: 0.85em;
+  background: #e8692a;
+  margin-left: 3px;
+  vertical-align: middle;
+  animation: cur-blink 0.55s step-end infinite;
+}
+@keyframes cur-blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* 最终结果高亮 */
+@keyframes final-flash {
+  0%   { color: #111; }
+  30%  { color: #e8692a; }
+  100% { color: #111; }
+}
+.final-flash { animation: final-flash 1.2s ease; }
+</style>
+</head>
+<body>
+
+<div class="outer-wrap">
+
+  <!-- ═══ 仿真计算器 ═══ -->
+  <div class="phone-shell">
+
+    <!-- 状态栏 -->
+    <div class="status-bar">
+      <span id="clock">22:29</span>
+      <div class="status-right">
+        <span>5G</span><span>📶</span>
+        <div class="batt">42</div>
+      </div>
+    </div>
+
+    <!-- 顶部tab -->
+    <div class="calc-header">
+      <span class="icon">☰</span>
+      <span class="active-tab">计算</span>
+      <span>换算</span>
+      <span class="icon" style="text-align:right">⋮</span>
+    </div>
+
+    <!-- 显示屏 -->
+    <div class="display-area">
+      <div class="display-hist" id="hist"></div>
+      <div class="display-main" id="disp">0</div>
+    </div>
+
+    <!-- 按键 -->
+    <div class="btn-grid">
+      <!-- row 1 -->
+      <button class="cb f" onclick="noop()">2nd</button>
+      <button class="cb f" onclick="noop()">deg</button>
+      <button class="cb f" onclick="noop()">sin</button>
+      <button class="cb f" onclick="noop()">cos</button>
+      <button class="cb f" onclick="noop()">tan</button>
+      <!-- row 2 -->
+      <button class="cb f" onclick="noop()">xʸ</button>
+      <button class="cb f" onclick="noop()">lg</button>
+      <button class="cb f" onclick="noop()">ln</button>
+      <button class="cb f" onclick="noop()">(</button>
+      <button class="cb f" onclick="noop()">)</button>
+      <!-- row 3 -->
+      <button class="cb f" onclick="noop()">√x</button>
+      <button class="cb f fo" onclick="doClear()">C</button>
+      <button class="cb f fo" onclick="doDel()">⌫</button>
+      <button class="cb f fo" onclick="noop()">%</button>
+      <button class="cb op" onclick="noop()">÷</button>
+      <!-- row 4 -->
+      <button class="cb f" onclick="noop()">x!</button>
+      <button class="cb n" onclick="dig('7')">7</button>
+      <button class="cb n" onclick="dig('8')">8</button>
+      <button class="cb n" onclick="dig('9')">9</button>
+      <button class="cb op" onclick="noop()">×</button>
+      <!-- row 5 -->
+      <button class="cb f" onclick="noop()">1/x</button>
+      <button class="cb n" onclick="dig('4')">4</button>
+      <button class="cb n" onclick="dig('5')">5</button>
+      <button class="cb n" onclick="dig('6')">6</button>
+      <button class="cb op" onclick="noop()">−</button>
+      <!-- row 6 -->
+      <button class="cb f" onclick="noop()">π</button>
+      <button class="cb n" onclick="dig('1')">1</button>
+      <button class="cb n" onclick="dig('2')">2</button>
+      <button class="cb n" onclick="dig('3')">3</button>
+      <button class="cb op" onclick="doPlus()">+</button>
+      <!-- row 7 -->
+      <button class="cb f" onclick="noop()">⊡</button>
+      <button class="cb f" onclick="noop()">e</button>
+      <button class="cb n" onclick="dig('0')">0</button>
+      <button class="cb n" onclick="doDot()">.</button>
+      <button class="cb eq" onclick="doEquals()">=</button>
+    </div>
+  </div>
+
+  <!-- ═══ 魔术控制台 ═══ -->
+  <div class="magic-panel">
+
+    <div class="mp-title">🎩 魔术控制台</div>
+    <div class="mp-sub">魔术师专用面板 · 观众不要看这里<br>按步骤操作，数字由程序自动计算</div>
+
+    <!-- 目标时间 -->
+    <div class="step-card">
+      <div class="slabel">目标 · 当前北京时间</div>
+      <div class="sval orange" id="target-disp">计算中…</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 步骤1 -->
+    <div class="stag t1">第一步</div>
+    <div class="step-card">
+      <div class="slabel">请观众A在计算器输入任意四位数，按 +</div>
+      <div class="sval" id="n1-disp"><span class="waiting">等待输入…</span></div>
+    </div>
+
+    <!-- 步骤2 -->
+    <div class="stag t2">第二步</div>
+    <div class="step-card">
+      <div class="slabel">请观众B继续输入任意五位数，按 =（和出来后魔术师按 +）</div>
+      <div class="sval yellow" id="n2-disp"><span class="waiting">等待输入…</span></div>
+    </div>
+
+    <div class="step-card">
+      <div class="slabel">两数之和（自动计算）</div>
+      <div class="sval" id="sum-disp"><span class="waiting">—</span></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 步骤3 -->
+    <div class="stag t3">第三步（手机倒扣）</div>
+    <div class="step-card" id="magic-card">
+      <div class="slabel">魔术师按 + 时自动锁定 → 观众每按一键出现一位数字</div>
+      <div class="sval green" id="magic-disp"><span class="waiting">魔术师按+后自动锁定…</span></div>
+      <div class="sub-hint" id="magic-hint"></div>
+    </div>
+
+    <button class="reveal-btn" id="revealBtn" style="display:none" onclick="doReveal()">
+      🎯 生成魔术数字
+    </button>
+    <button class="reset-btn" onclick="doReset()">↺ 重置全部，重新开始</button>
+
+    <div class="foot">
+      <span id="stage-tip">等待操作…</span>
+      <span id="foot-clock"></span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  STATE
+//  stage: 'init' → 'got1' → 'got2'(魔术数字已在后台算好)
+//       → 'magic_plus'(魔术师手动按+) → 'blind'(观众乱点逐位显示)
+//       → 'blind_done'(位数满，只等号可按) → 'final_result'
+// ═══════════════════════════════════════════════════
+var S = {
+  raw: '0',
+  hist: '',
+  fresh: false,
+  n1: null,
+  n2: null,
+  sum: null,
+  magic: null,       // 后台预算好的魔术数字
+  magicStr: '',      // magic 的字符串形式，逐位显示用
+  magicRevealed: 0,  // 已显示了几位
+  target: null,
+  stage: 'init'
+};
+
+// ═══════════════════════════════════════════════════
+//  时钟 & 目标数
+// ═══════════════════════════════════════════════════
+function pad2(n){ return n < 10 ? '0'+n : ''+n; }
+
+function getTarget(){
+  var d = new Date();
+  var mm = d.getMonth()+1;
+  var dd = d.getDate();
+  var HH = d.getHours();
+  var MM = d.getMinutes();
+  return parseInt(''+mm+pad2(dd)+pad2(HH)+pad2(MM), 10);
+}
+
+function fmtNum(n){
+  if(n===null||n===undefined||isNaN(n)) return '—';
+  return Math.round(n).toLocaleString('zh-CN');
+}
+
+function tickClock(){
+  var d = new Date();
+  var t = pad2(d.getHours())+':'+pad2(d.getMinutes());
+  document.getElementById('clock').innerText = t;
+  document.getElementById('foot-clock').innerText = t;
+  // 目标数只在未锁定时才实时更新
+  if(S.stage==='init'||S.stage==='got1'||S.stage==='got2'||S.stage==='magic_plus'){
+    document.getElementById('target-disp').innerText = fmtNum(getTarget());
+  }
+}
+setInterval(tickClock, 1000);
+tickClock();
+
+// ═══════════════════════════════════════════════════
+//  按键锁定（外观不变，只让 pointer-events 失效）
+//  mode: 'none' | 'all_but_eq'
+// ═══════════════════════════════════════════════════
+function setLock(mode){
+  var allBtns = document.querySelectorAll('button.cb');
+  var eqBtn   = document.querySelector('button.cb.eq');
+  allBtns.forEach(function(b){ b.classList.remove('locked','eq-hint'); });
+
+  if(mode==='all_but_eq'){
+    allBtns.forEach(function(b){
+      if(b !== eqBtn) b.classList.add('locked');
+    });
+    eqBtn.classList.add('eq-hint');
+  }
+  // 'none' → 全解锁，什么都不做
+}
+
+// ═══════════════════════════════════════════════════
+//  显示刷新
+// ═══════════════════════════════════════════════════
+function refresh(){
+  var dispEl = document.getElementById('disp');
+  var histEl = document.getElementById('hist');
+  var val = S.raw;
+  if(!val.includes('.')&&!isNaN(val)&&val!==''){
+    var n = parseInt(val,10);
+    if(!isNaN(n)) val = n.toLocaleString('zh-CN');
+  }
+  dispEl.innerText = val||'0';
+  histEl.innerText = S.hist;
+}
+
+// ═══════════════════════════════════════════════════
+//  公共：任意键被观众按下时（blind 阶段）
+//  —— 每按一次显示魔术数字的下一位
+// ═══════════════════════════════════════════════════
+function blindPress(){
+  if(S.stage !== 'blind') return;
+
+  S.raw = S.magicStr.slice(0, S.magicRevealed+1);
+  S.magicRevealed++;
+  refresh();
+
+  // 已全部显示完
+  if(S.magicRevealed >= S.magicStr.length){
+    S.stage = 'blind_done';
+    setLock('all_but_eq');
+    document.getElementById('stage-tip').innerText = '✋ 魔术师拿回手机，按 = 揭晓！';
+    // 控制台同步显示魔术数字
+    document.getElementById('magic-disp').innerText = fmtNum(S.magic);
+    document.getElementById('magic-hint').innerHTML =
+      '= 目标 <b>'+fmtNum(S.target)+'</b> &minus; 和 <b>'+fmtNum(S.sum)+'</b>';
+    document.getElementById('magic-card').classList.add('success-card');
+    // 等号只闪3次（约2.6秒）就停
+    setTimeout(function(){
+      document.querySelector('button.cb.eq').classList.remove('eq-hint');
+    }, 2600);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  各按键函数
+// ═══════════════════════════════════════════════════
+function noop(){}
+
+// 数字键
+function dig(d){
+  if(S.stage==='blind'){ blindPress(); return; }
+  if(S.stage==='blind_done'||S.stage==='final_result') return;
+  if(S.fresh){ S.raw=''; S.fresh=false; }
+  if(S.raw==='0') S.raw=d; else S.raw+=d;
+  refresh();
+}
+
+// 小数点
+function doDot(){
+  if(S.stage==='blind'){ blindPress(); return; }
+  if(S.stage==='blind_done'||S.stage==='final_result') return;
+  if(S.fresh){ S.raw='0'; S.fresh=false; }
+  if(!S.raw.includes('.')) S.raw+='.';
+  refresh();
+}
+
+// C 清除
+function doClear(){
+  if(S.stage==='blind'){ blindPress(); return; }
+  if(S.stage==='blind_done') return;
+  // final_result 阶段：C 完整重置，可以再玩一次
+  if(S.stage==='final_result'){
+    doReset();
+    return;
+  }
+  S.raw='0'; S.hist=''; S.fresh=false;
+  refresh();
+}
+
+// 退格
+function doDel(){
+  if(S.stage==='blind'){ blindPress(); return; }
+  if(S.stage==='blind_done'||S.stage==='final_result') return;
+  if(S.raw.length>1) S.raw=S.raw.slice(0,-1); else S.raw='0';
+  refresh();
+}
+
+// + 号（两种用途）
+function doPlus(){
+  // ── 第一步：观众A输完4位数，按+ ──
+  if(S.stage==='init'){
+    var digits = S.raw.replace(/[^0-9]/g,'').length;
+    if(digits!==4){ S.hist='⚠ 请输入4位数后再按 +'; refresh(); return; }
+    S.n1 = parseInt(S.raw,10);
+    S.hist = fmtNum(S.n1)+' +';
+    S.raw='0'; S.stage='got1'; S.fresh=false;
+    document.getElementById('n1-disp').innerText = fmtNum(S.n1);
+    document.getElementById('stage-tip').innerText = '✓ 已记录四位数，等待五位数…';
+    refresh();
+    return;
+  }
+
+  // ── 第三步：魔术师在 got2 阶段手动按 + ──
+  // 此时显示的是两数之和，魔术师按+进入倒扣阶段
+  if(S.stage==='got2'){
+    // 锁定目标时间（以这一刻为准）
+    S.target    = getTarget();
+    S.magic     = S.target - S.sum;
+    S.magicStr  = String(S.magic);
+    S.magicRevealed = 0;
+
+    // 历史行显示 n1+n2=sum +，主屏清空等待观众点
+    S.hist  = fmtNum(S.n1)+' + '+fmtNum(S.n2)+' = '+fmtNum(S.sum)+' +';
+    S.raw   = '0';
+    S.fresh = false;
+    S.stage = 'blind';
+
+    // 控制台提示（魔术数字先不显示，等观众点完再出现）
+    document.getElementById('target-disp').innerText = fmtNum(S.target); // 固定
+    document.getElementById('stage-tip').innerText = '📱 手机倒扣，观众随便乱按…';
+    refresh();
+    return;
+  }
+
+  // blind 阶段：+ 键也算一次盲按
+  if(S.stage==='blind'){ blindPress(); return; }
+}
+
+// = 号（两种用途）
+function doEquals(){
+  // ── 第二步：观众B输完5位数，按= ──
+  if(S.stage==='got1'){
+    var digits = S.raw.replace(/[^0-9]/g,'').length;
+    if(digits!==5){ S.hist='⚠ 请输入5位数后再按 ='; refresh(); return; }
+    S.n2  = parseInt(S.raw,10);
+    S.sum = S.n1+S.n2;
+    S.hist = fmtNum(S.n1)+' + '+fmtNum(S.n2)+' =';
+    S.raw  = String(S.sum);
+    S.fresh = true;
+    S.stage = 'got2';
+    document.getElementById('n2-disp').innerText  = fmtNum(S.n2);
+    document.getElementById('sum-disp').innerText = fmtNum(S.sum);
+    // 不需要点按钮，控制台静默预算（magic 在魔术师按+时才锁定时间）
+    document.getElementById('stage-tip').innerText = '✓ 两数之和出来了，魔术师按 + 进入下一步';
+    refresh();
+    return;
+  }
+
+  // blind 阶段：= 键也算一次盲按（但不会触发揭晓）
+  if(S.stage==='blind'){ blindPress(); return; }
+
+  // ── 最终：魔术师拿回手机按 = ──
+  if(S.stage==='blind_done'){
+    setLock('none');
+    var total = S.n1+S.n2+S.magic;
+    S.hist = fmtNum(S.n1)+' + '+fmtNum(S.n2)+' + '+fmtNum(S.magic)+' =';
+    S.raw  = String(total);
+    S.fresh = true;
+    S.stage = 'final_result';
+    refresh();
+    // 结果闪烁
+    var dispEl = document.getElementById('disp');
+    dispEl.classList.add('final-flash');
+    setTimeout(function(){ dispEl.classList.remove('final-flash'); },1300);
+    // 全部解锁，C键可清零重来
+    document.getElementById('stage-tip').innerText = '🎉 魔术成功！结果 = 当前时间（按C重新开始）';
+    return;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  控制台按钮（现在只是个标记，不控制魔术数字生成）
+// ═══════════════════════════════════════════════════
+function doReveal(){
+  // 已废弃实际功能，魔术数字在按+时自动生成
+}
+
+// ═══════════════════════════════════════════════════
+//  重置
+// ═══════════════════════════════════════════════════
+function doReset(){
+  S = { raw:'0', hist:'', fresh:false,
+        n1:null, n2:null, sum:null,
+        magic:null, magicStr:'', magicRevealed:0,
+        target:null, stage:'init' };
+  setLock('none');
+  document.getElementById('n1-disp').innerHTML    = '<span class="waiting">等待输入…</span>';
+  document.getElementById('n2-disp').innerHTML    = '<span class="waiting">等待输入…</span>';
+  document.getElementById('sum-disp').innerHTML   = '<span class="waiting">—</span>';
+  document.getElementById('magic-disp').innerHTML = '<span class="waiting">魔术师按+后自动锁定…</span>';
+  document.getElementById('magic-hint').innerHTML = '';
+  document.getElementById('magic-card').classList.remove('success-card');
+  document.getElementById('revealBtn').disabled   = true;
+  document.getElementById('stage-tip').innerText  = '已重置，重新开始';
+  refresh();
+}
+</script>
+</body>
+</html>
